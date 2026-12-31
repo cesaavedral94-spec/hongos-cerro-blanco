@@ -900,7 +900,26 @@ function render(){
       </div></div>`;
   }).join('')||'<div style="padding:1.2rem;font-size:14px;letter-spacing:-0.034em;color:rgba(0,0,0,.55)">Sin resultados.</div>';
   cont.querySelectorAll('.sp').forEach(el=>
-    el.onclick=()=>abrirFicha(+el.dataset.id));
+    el.onclick=()=>{
+      const id=+el.dataset.id;
+      abrirFicha(id);
+      mostrarEnMapa(ESP.find(x=>x.id===id));
+    });
+}
+
+/* Llevar la camara a una especie. Con un solo punto vuela a el y abre
+   su globo; con varios encuadra todos, que dice mas que aterrizar en
+   el primero y dejar los demas fuera de pantalla. Sin coordenadas no
+   se mueve nada: el chip "sin ubicacion" de la ficha ya lo explica.
+   Antes de volar hay que soltar el popup y el foco del marcador
+   anterior, o Leaflet devuelve la vista a donde estaba. */
+function mostrarEnMapa(e){
+  if(!e) return;
+  const regs=e.registros||[];
+  const k=regs.findIndex(r=>r.lat!=null);
+  if(k<0){ if(e.lat!=null){ soltarAnclajes(); map.flyTo([e.lat,e.lon],17,{duration:1.1}); } return; }
+  soltarAnclajes();
+  if(e.n_geo>1) verTodos(e.id); else volarReg(e.id,k);
 }
 
 /* ---------- FICHA ---------- */
@@ -1270,9 +1289,7 @@ function abrirDesdeURL(){
   abrirFicha(e.id);
   const pan=document.getElementById('panel')||document.getElementById('side');
   if(pan) pan.scrollTop=0;
-  const k=(e.registros||[]).findIndex(r=>r.lat!=null);
-  if(k>=0) volarReg(e.id,k);
-  else if(e.lat!=null) map.flyTo([e.lat,e.lon],17,{duration:1.1});
+  mostrarEnMapa(e);
 }
 abrirDesdeURL();
 </script>
