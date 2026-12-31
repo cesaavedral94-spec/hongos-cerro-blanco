@@ -13,9 +13,17 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Hongos del Bosque Seco Tropical — Prosperina y Cerro Blanco</title>
+<meta name="description" content="Catálogo y mapa interactivo de los macrohongos de los bosques protectores Prosperina y Cerro Blanco, Guayaquil. CIBE – ESPOL."/>
+<meta name="theme-color" content="#e5e7eb"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="Hongos del bosque seco tropical de Guayaquil"/>
+<meta property="og:description" content="Catálogo y mapa interactivo de los macrohongos de los bosques protectores Prosperina y Cerro Blanco, Guayaquil. CIBE – ESPOL."/>
+<meta property="og:url" content="https://cesaavedral94-spec.github.io/hongos-cerro-blanco/"/>
+<meta property="og:image" content="https://cesaavedral94-spec.github.io/hongos-cerro-blanco/portada/proyecto_phillipsia.jpg"/>
+<link rel="icon" type="image/png" href="./iconos/ic_24.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
 <style>
 /* ── TWOMUCH.STUDIO design system ────────────────────────────────────
    Un solo tipo, un solo peso, tracking negativo. Los objetos flotan
@@ -73,7 +81,7 @@ body{
   font-size:12px;letter-spacing:-0.04em;line-height:1;
   padding:6px 10px;border-radius:var(--radius-full);
   white-space:nowrap;opacity:0;transition:opacity .18s;pointer-events:none}
-.obj:hover .nombre{opacity:1}
+.obj:hover .nombre,.obj:focus-visible .nombre{opacity:1}
 /* si el ejemplar esta pegado arriba, la etiqueta va debajo */
 .obj.bajo .nombre,#info .flot .h.bajo .nm{top:auto;bottom:-30px}
 
@@ -96,17 +104,17 @@ body{
   transform:translateX(-50%);z-index:100;
   /* en una linea el titulo necesitaria ~800px a 38px de cuerpo, asi que
      con este ancho cae siempre en dos, y text-wrap:balance las reparte */
-  width:min(92vw,660px);padding:0 21px;text-align:center;
+  width:min(92vw,660px);padding:0 21px;text-align:center;font-weight:400;font-size:inherit;
   pointer-events:none}   /* deja pasar el clic a los hongos de detras */
-#titulo .marca{font-size:clamp(21px, 3.1vw, 38px);letter-spacing:-0.035em;
+/* display:block porque text-wrap no actua sobre un elemento en linea */
+#titulo .marca{display:block;font-size:clamp(21px, 3.1vw, 38px);letter-spacing:-0.035em;
   line-height:1.12;text-wrap:balance;color:var(--carbon);
   paint-order:stroke fill;
-  -webkit-text-stroke:6px var(--gallery-plate);
-  text-stroke:6px var(--gallery-plate)}
+  -webkit-text-stroke:6px var(--gallery-plate)}
 /* Sin paint-order el trazo se pintaria sobre el relleno y adelgazaria
    la letra hasta romperla: mejor renunciar al halo que deformarla. */
 @supports not (paint-order: stroke){
-  #titulo .marca{-webkit-text-stroke:0;text-stroke:0;
+  #titulo .marca{-webkit-text-stroke:0;
     background:var(--gallery-plate);box-decoration-break:clone;
     padding:2px 8px;border-radius:var(--radius-small)}
 }
@@ -115,7 +123,9 @@ body{
 
 #acciones{display:flex;align-items:center;gap:8px}
 button{font:inherit;cursor:pointer;border-radius:var(--radius-full);
-  letter-spacing:-0.034em;line-height:1;transition:background .15s}
+  letter-spacing:-0.034em;line-height:1;white-space:nowrap;transition:background .15s}
+button:focus-visible{outline:2px solid var(--carbon);outline-offset:3px}
+#cerrar:focus-visible{outline-color:var(--paper-white)}
 /* la unica accion cromatica del sistema */
 .pill-lime{background:var(--voltage-lime);color:var(--carbon);border:0;
   padding:10px 20px;font-size:14px}
@@ -173,7 +183,9 @@ button{font:inherit;cursor:pointer;border-radius:var(--radius-full);
   font-size:var(--fib-13);letter-spacing:-0.02em;line-height:1;
   padding:6px 12px;border-radius:var(--radius-full);white-space:nowrap;
   font-style:italic;opacity:0;transition:opacity .18s;pointer-events:none}
-#info .flot .h:hover .nm{opacity:1}
+#info .flot .h:hover .nm,#info .flot .h:focus-visible .nm{opacity:1}
+/* lo que no se ve no gasta animacion */
+#info:not(.abierto) .flot .h,#plate[inert] .obj{animation-play-state:paused!important}
 
 @media(max-width:860px){
   #info .hero{min-height:0;flex-direction:column;align-items:flex-start;
@@ -225,7 +237,7 @@ button{font:inherit;cursor:pointer;border-radius:var(--radius-full);
 #info .foto img{width:100%;max-width:520px;height:auto;display:block;
   border-radius:var(--radius-small)}
 #info .foto figcaption{margin-top:13px;font-size:var(--fib-13);letter-spacing:-0.02em;
-  line-height:1.4;opacity:.5;max-width:520px;text-align:center}
+  line-height:1.4;opacity:.62;max-width:520px;text-align:center}
 @media(max-width:1100px){
   #info .dos{width:auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
@@ -240,7 +252,7 @@ button{font:inherit;cursor:pointer;border-radius:var(--radius-full);
 /* tarjeta de cifra: fondo del panel con hairline */
 #info .k.num{border:1px solid rgba(255,255,255,.22)}
 #info .k.num .n{font-size:var(--fib-89);letter-spacing:-0.04em;line-height:0.9;margin-top:auto}
-#info .k.num .l{font-size:var(--fib-13);letter-spacing:-0.02em;opacity:.5;
+#info .k.num .l{font-size:var(--fib-13);letter-spacing:-0.02em;opacity:.62;
   margin-top:13px;line-height:1.4}
 
 /* tarjetas de relleno */
@@ -278,15 +290,12 @@ button{font:inherit;cursor:pointer;border-radius:var(--radius-full);
 #info .cred .c{padding:21px 0;border-bottom:1px solid rgba(255,255,255,.13);
   display:flex;gap:34px;align-items:baseline}
 #info .cred .rol{font-size:var(--fib-13);letter-spacing:-0.02em;line-height:1.4;
-  opacity:.45;flex:0 0 233px}
+  opacity:.62;flex:0 0 233px}
 #info .cred .quien{font-size:var(--fib-21);letter-spacing:-0.025em;line-height:1.5;opacity:.82}
 @media(max-width:700px){
   #info .cred .c{flex-direction:column;gap:6px}
   #info .cred .rol{flex:none}
 }
-/* Sello institucional de cierre. Va sobre Paper White para reproducir
-   el logo con sus colores originales: la palabra "espol" esta calada en
-   blanco sobre el verde, asi que sobre fondo negro se perderia. */
 /* Sello institucional: el disco ya viene recortado en el PNG, asi que el
    circulo va ajustado al logo y no queda anillo blanco sobrante. Sobre
    blanco porque la palabra "espol" esta calada dentro del verde. */
@@ -299,8 +308,8 @@ button{font:inherit;cursor:pointer;border-radius:var(--radius-full);
 }
 #info .firma{margin-top:55px;padding-top:21px;
   border-top:1px solid rgba(255,255,255,.13)}
-#info .firma div{font-size:var(--fib-13);letter-spacing:-0.02em;line-height:1.4;opacity:.38}
-#info .firma .aut{opacity:.6;margin-top:5px}
+#info .firma div{font-size:var(--fib-13);letter-spacing:-0.02em;line-height:1.4;opacity:.62}
+#info .firma .aut{opacity:.8;margin-top:5px}
 /* el nombre lleva al portafolio: subrayado tenue que se afirma al
    pasar el cursor, sin romper la sobriedad del pie */
 #info .firma .aut a,#info .cred .quien a.pf{color:inherit;text-decoration:none;
@@ -323,6 +332,10 @@ button{font:inherit;cursor:pointer;border-radius:var(--radius-full);
   #nav{top:calc(50% + 16px)}
   #c1,#c2{display:none}
   #info .wrap{padding:55px 21px 89px}
+  #info .flot{left:-21px}
+  /* el dato baja debajo de su rotulo: a la derecha se salia de la pantalla */
+  #info .row{flex-direction:column;gap:6px}
+  #info .row .v{text-align:left;flex-shrink:1}
 }
 </style>
 </head>
@@ -333,9 +346,7 @@ button{font:inherit;cursor:pointer;border-radius:var(--radius-full);
 <div class="tag" id="t1">ESPOL · CIBE · Micotectura</div>
 <div class="tag" id="t2">Guayaquil, Ecuador</div>
 
-<div id="titulo">
-  <span class="marca">Hongos del bosque seco tropical de Guayaquil</span>
-</div>
+<h1 id="titulo"><span class="marca">Hongos del bosque seco tropical de Guayaquil</span></h1>
 
 <nav id="nav">
   <div id="acciones">
@@ -349,7 +360,7 @@ button{font:inherit;cursor:pointer;border-radius:var(--radius-full);
   <div>© CIBE · Laboratorio de Biotecnología de la ESPOL</div>
 </div>
 
-<div id="info">
+<div id="info" role="dialog" aria-modal="true" aria-label="Información del proyecto">
   <button id="cerrar" aria-label="Cerrar la información" title="Cerrar">&times;</button>
   <div class="wrap">
     <div class="hero">
@@ -388,8 +399,8 @@ button{font:inherit;cursor:pointer;border-radius:var(--radius-full);
         <span class="etq">Hexagonia hydnoides</span></div>
 
       <div class="k blanca">
-        <p>158 de los 283 especímenes siguen sin identificación a nivel de especie.</p>
-        <div class="pie"><b>56 % de la colección</b><span>Pendiente de secuenciación ITS</span></div>
+        <p>206 de los 283 especímenes siguen sin identificación a nivel de especie.</p>
+        <div class="pie"><b>73 % de la colección</b><span>Pendiente de secuenciación ITS</span></div>
       </div>
       <div class="k num"><div class="n">24</div><div class="l">fichas redactadas</div></div>
       <div class="k foto" style="background-image:url('./portada/data_cyathus.jpg')">
@@ -431,7 +442,7 @@ button{font:inherit;cursor:pointer;border-radius:var(--radius-full);
       </figure>
     </div>
 
-    <h2>Filos representados</h2>
+    <h2>Filos y órdenes representados</h2>
     <div>
       <span class="darktag">Basidiomycota</span><span class="darktag">Ascomycota</span>
       <span class="darktag">Agaricales</span><span class="darktag">Polyporales</span>
@@ -502,9 +513,11 @@ const OBJ=[
    se reordena. */
 function enlazarAlMapa(el,nombre){
   const url='./mapa.html?sp='+encodeURIComponent(nombre);
+  el.setAttribute('aria-label','Ver '+nombre+' en el mapa');
+  /* los ejemplares son enlaces de verdad: admiten abrir en otra pestana */
+  if(el.tagName==='A'){ el.href=url; return; }
   el.setAttribute('role','link');
   el.setAttribute('tabindex','0');
-  el.setAttribute('aria-label','Ver '+nombre+' en el mapa');
   el.addEventListener('click',()=>{ location.href=url; });
   el.addEventListener('keydown',ev=>{
     if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); location.href=url; }
@@ -513,7 +526,7 @@ function enlazarAlMapa(el,nombre){
 
 const plate=document.getElementById('plate');
 OBJ.forEach((o,i)=>{
-  const d=document.createElement('div');
+  const d=document.createElement('a');
   d.className='obj'+(o.y<12?' bajo':'');
   /* los de arriba llevan el nombre abajo por fuerza: si no, se sale
      del viewport. Se anota para que el recalculo no lo pise. */
@@ -585,7 +598,7 @@ const FLOT=[
 ];
 const flot=document.getElementById('flot');
 if(flot) FLOT.forEach((o,i)=>{
-  const d=document.createElement('div');
+  const d=document.createElement('a');
   d.className='h'+(o.y<12?' bajo':'');
   d.style.left=o.x+'%'; d.style.top=o.y+'%';
   d.style.setProperty('--w',o.w+'vw');
@@ -615,12 +628,28 @@ document.querySelectorAll('#info .k.foto').forEach(k=>{
 document.getElementById('bEntrar').onclick=()=>{ location.href='./mapa.html'; };
 const info=document.getElementById('info');
 
-document.getElementById('bInfo').onclick=()=>info.classList.add('abierto');
-document.getElementById('cerrar').onclick=()=>info.classList.remove('abierto');
+/* Mientras el panel esta abierto, la portada queda fuera del teclado; al
+   cerrarlo el foco vuelve al boton que lo abrio. */
+const detras=[plate,document.getElementById('nav')];
+function abrirInfo(){
+  info.classList.add('abierto');
+  detras.forEach(n=>n.inert=true);
+  document.getElementById('cerrar').focus();
+}
+function cerrarInfo(){
+  if(!info.classList.contains('abierto')) return;
+  info.classList.remove('abierto');
+  detras.forEach(n=>n.inert=false);
+  document.getElementById('bInfo').focus();
+}
+document.getElementById('bInfo').onclick=abrirInfo;
+document.getElementById('cerrar').onclick=cerrarInfo;
 
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape') info.classList.remove('abierto');
-  if(e.key==='Enter'&&!info.classList.contains('abierto')) location.href='./mapa.html';
+  if(e.key==='Escape') cerrarInfo();
+  /* Enter entra al mapa solo si no hay nada enfocado: antes se activaba
+     tambien sobre "Info" y sobre los hongos, y los pisaba */
+  if(e.key==='Enter'&&e.target===document.body&&!info.classList.contains('abierto')) location.href='./mapa.html';
 });
 
 /* El mapa enlaza aqui como index.html#info para abrir el panel de una
@@ -629,7 +658,7 @@ document.addEventListener('keydown',e=>{
 function abrirInfoSiLoPideLaURL(){
   const q=new URLSearchParams(location.search);
   if(location.hash!=='#info' && !q.has('info')) return;
-  info.classList.add('abierto');
+  abrirInfo();
   history.replaceState(null,'',location.pathname);
 }
 abrirInfoSiLoPideLaURL();
