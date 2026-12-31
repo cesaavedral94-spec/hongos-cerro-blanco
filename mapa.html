@@ -222,6 +222,12 @@ body,button,input,select{font-family:'Roboto',ui-sans-serif,system-ui,-apple-sys
 .mk .wrap:hover img{filter:drop-shadow(0 2px 6px rgba(0,0,0,.55))}
 .leaflet-marker-icon.mk:hover{z-index:9999 !important}
 .leaflet-popup-pane{z-index:20000 !important}
+/* a los de tallo fino, un filo claro que los despega del follaje */
+.mk .wrap.fino img,.mk .wrap.fino:hover img{filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .8px #fff) drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+/* cuantos hongos comparten la coordenada */
+.cuantos{display:flex;align-items:center;justify-content:center;border-radius:9999px;
+  background:var(--voltage-lime);color:var(--carbon);border:2px solid var(--paper-white);
+  font:400 13px 'Roboto',ui-sans-serif,system-ui,-apple-system,sans-serif;line-height:1}
 .leaflet-popup{z-index:20000}
 code{font-family:inherit;font-variant-numeric:tabular-nums}
 /* Leaflet trae su propio stack (Helvetica Neue/Arial) en .leaflet-container,
@@ -413,6 +419,13 @@ const gEsp=L.layerGroup().addTo(map);
 /* Tamano del marcador segun el zoom: a zoom 18 el detalle del satelite
    es fino y un icono de 46px se pierde. Se recrea el icono en cada cambio
    porque iconAnchor y popupAnchor dependen del tamano. */
+/* Parte pintada de cada PNG (x0,y0,x1,y1 dentro de su caja) y factor de
+   aumento. Todos los iconos miden lo mismo, pero uno de tallo fino pinta
+   el 9% de su caja y uno macizo el 58%: a igual caja el fino no se
+   distingue. El factor compensa esa diferencia, con tope en 1.7. */
+const CAJA_ICONO={'ic_01.png':[0.232, 0.0, 0.764, 1.0, 1.7], 'ic_02.png':[0.0, 0.0, 1.0, 1.0, 1], 'ic_03.png':[0.173, 0.0, 0.827, 1.0, 1.3], 'ic_04.png':[0.0, 0.241, 1.0, 0.755, 1.38], 'ic_05.png':[0.0, 0.077, 0.977, 0.918, 1], 'ic_06.png':[0.0, 0.0, 1.0, 1.0, 1], 'ic_07.png':[0.0, 0.155, 1.0, 0.845, 1], 'ic_08.png':[0.0, 0.0, 1.0, 1.0, 1], 'ic_09.png':[0.0, 0.145, 1.0, 0.85, 1], 'ic_10.png':[0.0, 0.127, 1.0, 0.873, 1], 'ic_11.png':[0.159, 0.0, 0.836, 1.0, 1.05], 'ic_12.png':[0.223, 0.0, 0.773, 1.0, 1.5], 'ic_13.png':[0.227, 0.0, 0.764, 1.0, 1.7], 'ic_14.png':[0.186, 0.0, 0.809, 1.0, 1.33], 'ic_15.png':[0.318, 0.0, 0.677, 1.0, 1.7], 'ic_16.png':[0.227, 0.0, 0.773, 1.0, 1.62], 'ic_17.png':[0.0, 0.0, 1.0, 1.0, 1], 'ic_18.png':[0.0, 0.15, 1.0, 0.845, 1], 'ic_20.png':[0.0, 0.155, 1.0, 0.841, 1.0], 'ic_21.png':[0.164, 0.0, 0.832, 1.0, 1.2], 'ic_22.png':[0.245, 0.0, 0.75, 1.0, 1.66], 'ic_23.png':[0.0, 0.0, 1.0, 1.0, 1], 'ic_24.png':[0.0, 0.05, 1.0, 0.95, 1], 'ic_sinfoto.png':[0.023, 0.023, 0.982, 0.982, 1]};
+function cajaDe(e){ return CAJA_ICONO[e.icono]||[0,0,1,1,1]; }
+function tamDe(e){ return Math.round(TAM*cajaDe(e)[4]); }
 function tamIcono(z){
   return Math.round(Math.max(32, Math.min(96, 34*Math.pow(1.20, z-13))));
 }
@@ -661,14 +674,15 @@ function irASitio(nombre){
 function icono(e){
   const f=e.icono?'./iconos/'+e.icono:'';
   const cls='wrap'+(e.icono_circular?' circ':'')+(sel===e.id?' sel':'');
-  return L.divIcon({className:'mk',iconSize:[TAM,TAM],iconAnchor:[Math.round(TAM/2),TAM],
+  const T=tamDe(e), hov=Math.max(1.25,Math.min(2.4,112/T)).toFixed(2);
+  return L.divIcon({className:'mk',iconSize:[T,T],iconAnchor:[Math.round(T/2),T],
     /* Con el popup abierto el icono queda congelado en scale(1.2) y su
        origen es 'center bottom', o sea el propio iconAnchor: su borde
        superior sube 1.2*TAM sobre el anclaje, no TAM. Si se mide sobre
        TAM el pico de la nube se come esa diferencia (0.2*TAM) y toca el
        hongo. Se mide sobre el alto ya escalado y se deja aire fijo. */
-    popupAnchor:[0,-(Math.round(TAM*1.2)+26)],
-    html:'<div class="'+cls+'"><img src="'+(f||'./iconos/ic_sinfoto.png')
+    popupAnchor:[0,-(Math.round(T*1.2)+26)],
+    html:'<div class="'+cls+(cajaDe(e)[4]>1.45?' fino':'')+'" style="--mk:'+T+'px;--mkh:'+hov+'"><img src="'+(f||'./iconos/ic_sinfoto.png')
          +'" alt="'+e.especie+'" draggable="false"/></div>'});
 }
 function pintarEspecies(){
@@ -751,46 +765,85 @@ function pintarEspecies(){
    cuatro quintos de caja del anclaje. */
 const CENTRO_ICONO={'ic_01.png':[0.461,0.394], 'ic_02.png':[0.5,0.5], 'ic_03.png':[0.487,0.392], 'ic_04.png':[0.493,0.567], 'ic_05.png':[0.46,0.526], 'ic_06.png':[0.5,0.5], 'ic_07.png':[0.487,0.507], 'ic_08.png':[0.5,0.5], 'ic_09.png':[0.514,0.516], 'ic_10.png':[0.497,0.507], 'ic_11.png':[0.483,0.451], 'ic_12.png':[0.492,0.342], 'ic_13.png':[0.507,0.383], 'ic_14.png':[0.491,0.311], 'ic_15.png':[0.498,0.199], 'ic_16.png':[0.582,0.504], 'ic_17.png':[0.5,0.5], 'ic_18.png':[0.496,0.504], 'ic_20.png':[0.497,0.509], 'ic_21.png':[0.475,0.377], 'ic_22.png':[0.424,0.468], 'ic_23.png':[0.5,0.5], 'ic_24.png':[0.508,0.499], 'ic_sinfoto.png':[0.501,0.501]};
 
-/* Umbral a partir del cual tiene sentido ensenar las guias: son una
-   ayuda para cuando ya se esta leyendo la zona de cerca. En el plano
-   general no se dibujan, para no ensuciarlo con lineas. */
+/* Las aristas y el contador solo aparecen de cerca: el plano general
+   se queda limpio. La holgura evita que un vuelo que acaba en 15.99
+   se quede sin ellas. */
 const ZOOM_GUIAS=16;
+const SELLO=24;                       /* diametro del contador, en px */
 function opacidadGuia(z){
-  /* sube despacio desde el umbral; nunca llega a ser un trazo firme */
-  return Math.max(0, Math.min(.34, (z-ZOOM_GUIAS)*0.12 + 0.12));
+  return Math.max(.7, Math.min(.9, .7+(z-ZOOM_GUIAS)*.1));
+}
+/* Separa siluetas que se pisan. Cada elemento es un rectangulo w x h con
+   centro x,y (la parte pintada del icono, no su caja vacia); los fijos (contadores) empujan pero no se mueven. */
+function separar(cajas){
+  for(let v=0;v<120;v++){
+    let toca=false;
+    for(let i=0;i<cajas.length;i++) for(let j=i+1;j<cajas.length;j++){
+      const a=cajas[i], b=cajas[j]; if(a.fijo&&b.fijo) continue;
+      const dx=b.x-a.x, dy=b.y-a.y;
+      const sx=(a.w+b.w)/2+5-Math.abs(dx), sy=(a.h+b.h)/2+5-Math.abs(dy);
+      if(sx<=.5||sy<=.5) continue;
+      toca=true;
+      const pa=a.fijo?0:(b.fijo?1:.5), pb=1-pa;
+      if(sx<=sy){ const s=dx<0?-1:1; a.x-=s*sx*pa; b.x+=s*sx*pb; }
+      else      { const s=dy<0?-1:1; a.y-=s*sy*pa; b.y+=s*sy*pb; }
+    }
+    if(!toca) break;
+  }
 }
 function desplegar(){
   if(typeof _enZoom!=='undefined' && _enZoom) return;
   gGuia.clearLayers();
-  const z=map.getZoom();
-  const verGuias = z>=ZOOM_GUIAS;
-  const op=opacidadGuia(z);
+  const z=map.getZoom(), cerca=z>=ZOOM_GUIAS-.05, op=opacidadGuia(z);
   const grupos={};
   PUNTOS.forEach(o=>{
     const k=o.r.lat.toFixed(5)+','+o.r.lon.toFixed(5);
     (grupos[k]=grupos[k]||[]).push(o);
   });
-  Object.keys(grupos).forEach(k=>{
-    const g=grupos[k];
-    if(g.length===1){ g[0].m.setLatLng([g[0].r.lat,g[0].r.lon]); return; }
-    const base=map.latLngToLayerPoint([g[0].r.lat,g[0].r.lon]);
-    const R=Math.round(TAM*0.55)+g.length*4;
+  const cajas=[];
+  Object.values(grupos).forEach(g=>{
+    const n=g.length, base=map.latLngToLayerPoint([g[0].r.lat,g[0].r.lon]);
+    const sil=o=>{ const b=cajaDe(o.e), T=tamDe(o.e);
+      return {o,base,n,T,b,w:(b[2]-b[0])*T,h:(b[3]-b[1])*T}; };
+    if(n===1){
+      const c=sil(g[0]);
+      c.x=base.x+((c.b[0]+c.b[2])/2-.5)*c.T; c.y=base.y+((c.b[1]+c.b[3])/2-1)*c.T;
+      c.x0=c.x; c.y0=c.y; cajas.push(c); return;
+    }
+    /* Se reparte el centro de cada silueta alrededor del contador, justo a
+       la distancia en que deja de taparlo. Con dos, van a los lados. */
+    const a0=n===2?Math.PI:-Math.PI/2;
+    if(cerca) cajas.push({fijo:true,n,base,w:SELLO,h:SELLO,x:base.x,y:base.y});
     g.forEach((o,i)=>{
-      const a=(i/g.length)*2*Math.PI - Math.PI/2;
-      const p=L.point(base.x+R*Math.cos(a), base.y+R*Math.sin(a));
-      const ll=map.layerPointToLatLng(p);
-      o.m.setLatLng(ll);
-      if(!verGuias) return;
-      /* la guia no acaba en el anclaje sino en el cuerpo del hongo */
-      const c=CENTRO_ICONO[o.e.icono] || [0.5,0.5];
-      const pc=L.point(p.x+(c[0]-0.5)*TAM, p.y-(1-c[1])*TAM);
-      gGuia.addLayer(L.polyline([[o.r.lat,o.r.lon],map.layerPointToLatLng(pc)],
-        {pane:'guias',color:'#fff',weight:1,opacity:op,interactive:false}));
+      const a=a0+i/n*2*Math.PI, c=sil(o);
+      const R=SELLO/2+12+Math.abs(Math.cos(a))*c.w/2+Math.abs(Math.sin(a))*c.h/2;
+      c.x=base.x+R*Math.cos(a); c.y=base.y+R*Math.sin(a); cajas.push(c);
     });
-    if(verGuias)
-      gGuia.addLayer(L.circleMarker([g[0].r.lat,g[0].r.lon],
-        {pane:'guias',radius:2,color:'#fff',weight:0,
-         fillColor:'#fff',fillOpacity:Math.min(.6,op*1.8),interactive:false}));
+  });
+  /* de cerca se despeja todo; de lejos, solo los que comparten punto,
+     para no alejar a los demas de su sitio */
+  if(cerca) separar(cajas);
+  else Object.values(grupos).forEach(g=>{ if(g.length>1) separar(cajas.filter(c=>g.includes(c.o))); });
+  cajas.forEach(c=>{
+    if(c.fijo){
+      gGuia.addLayer(L.marker(map.layerPointToLatLng(c.base),{pane:'guias',interactive:false,keyboard:false,
+        icon:L.divIcon({className:'cuantos',iconSize:[SELLO,SELLO],html:String(c.n)})}));
+      return;
+    }
+    const solo=c.n===1, movido=!solo||Math.hypot(c.x-c.x0,c.y-c.y0)>2;
+    /* esquina de la caja del icono a partir del centro de su silueta */
+    const izq=c.x-(c.b[0]+c.b[2])/2*c.T, arr=c.y-(c.b[1]+c.b[3])/2*c.T;
+    c.o.m.setLatLng(movido ? map.layerPointToLatLng(L.point(izq+c.T/2,arr+c.T))
+                           : [c.o.r.lat,c.o.r.lon]);
+    if(!cerca||!movido) return;
+    /* la arista acaba en el cuerpo del hongo, no en el borde de su caja */
+    const ce=CENTRO_ICONO[c.o.e.icono]||[.5,.5];
+    const fin=L.point(izq+ce[0]*c.T, arr+ce[1]*c.T);
+    const real=[c.o.r.lat,c.o.r.lon];
+    gGuia.addLayer(L.polyline([real,map.layerPointToLatLng(fin)],
+      {pane:'guias',color:'#fff',weight:2,opacity:op,interactive:false}));
+    if(solo) gGuia.addLayer(L.circleMarker(real,{pane:'guias',radius:4,weight:0,
+      fillColor:'#fff',fillOpacity:op,interactive:false}));
   });
 }
 
